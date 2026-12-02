@@ -2,10 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 // PC's local network IP for physical phone / Expo Go
-export const BASE_URL =
-  Platform.OS === 'web'
-    ? 'http://localhost:5000/api'
-    : 'http://192.168.1.2:5000/api';
+export const BASE_URL = 'https://production-management-app-mnav.onrender.com/api';
 
 const TOKEN_KEY = 'admin_jwt_token';
 const BRANCH_KEY = 'admin_selected_branch';

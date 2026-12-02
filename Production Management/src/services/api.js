@@ -1,10 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-export const BASE_URL =
-  Platform.OS === 'web'
-    ? 'http://localhost:5000/api'
-    : 'http://192.168.1.2:5000/api';
+export const BASE_URL = 'https://production-management-app-mnav.onrender.com/api';
 
 const TOKEN_KEY = 'user_jwt_token';
 
