@@ -17,6 +17,15 @@ const MENU_ITEMS = [
   { title: 'Admin Settings', desc: 'Factory profile, backup, multi-branch', icon: 'cog-outline', route: 'AdminSettings' },
 ];
 
+const PAYMENT_ITEMS = [
+  { title: 'Add Payment', desc: 'Record a new worker payment', icon: 'cash-plus', route: 'AddPayment' },
+  { title: 'Worker Advance', desc: 'Manage worker advances', icon: 'cash-fast', route: 'Advance' },
+  { title: 'Calculate Payment', desc: 'Calculate units & payable amount', icon: 'calculator-variant-outline', route: 'CalculatePayment' },
+  { title: 'Deductions', desc: 'Manage worker deductions', icon: 'cash-minus', route: 'Deduction' },
+  { title: 'Payment Receipt', desc: 'View & share payment receipts', icon: 'receipt-text-outline', route: 'PaymentReceipt' },
+  { title: 'Worker Ledger', desc: 'Detailed worker payment ledger', icon: 'book-open-outline', route: 'WorkerLedger' },
+];
+
 export default function MoreMenuScreen({ navigation }) {
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
 
@@ -49,6 +58,26 @@ export default function MoreMenuScreen({ navigation }) {
             {idx < MENU_ITEMS.length - 1 && <Divider />}
           </React.Fragment>
         ))}
+        <Divider />
+        <List.Accordion
+          title="Payment Tools"
+          description="Add, Advance, Calculate, Deductions, Receipt & Ledger"
+          left={(props) => <List.Icon {...props} icon="cash-multiple" />}
+          style={{ backgroundColor: '#FFFFFF' }}
+        >
+          {PAYMENT_ITEMS.map((item) => (
+            <React.Fragment key={item.route}>
+              <Divider />
+              <List.Item
+                title={item.title}
+                description={item.desc}
+                left={(props) => <List.Icon {...props} icon={item.icon} />}
+                right={(props) => <List.Icon {...props} icon="chevron-right" />}
+                onPress={() => navigation.getParent()?.navigate(item.route)}
+              />
+            </React.Fragment>
+          ))}
+        </List.Accordion>
       </Surface>
 
       <Button

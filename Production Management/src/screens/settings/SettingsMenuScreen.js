@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Divider, List, Snackbar, Surface, Switch, Text, useTheme } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
 import { COLORS } from '../../constants/appTheme';
 import { useAppTheme } from '../../context/ThemeContext';
 import { clearToken, userApi } from '../../services/api';
@@ -8,6 +9,7 @@ import { clearToken, userApi } from '../../services/api';
 export default function SettingsMenuScreen({ navigation }) {
   const { isDark, toggleDarkMode } = useAppTheme();
   const theme = useTheme();
+  const { t } = useTranslation();
   const [notifications, setNotifications] = useState(true);
   const [autoSync, setAutoSync] = useState(true);
   const [isOnline, setIsOnline] = useState(true);
@@ -31,11 +33,11 @@ export default function SettingsMenuScreen({ navigation }) {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.sectionLabel, { color: isDark ? '#94A3B8' : COLORS.textSecondary }]}>App Settings</Text>
+        <Text style={[styles.sectionLabel, { color: isDark ? '#94A3B8' : COLORS.textSecondary }]}>{t('settings.appSettings')}</Text>
         <Surface style={[styles.card, { backgroundColor: theme.colors.surface }]} elevation={1}>
           <List.Item
-            title="Notifications"
-            description="Alerts for entries & targets"
+            title={t('settings.notifications')}
+            description={t('settings.notificationsDesc')}
             left={(props) => <List.Icon {...props} icon="bell-outline" />}
             right={() => (
               <Switch value={notifications} onValueChange={setNotifications} color={COLORS.primary} />
@@ -43,12 +45,20 @@ export default function SettingsMenuScreen({ navigation }) {
           />
           <Divider />
           <List.Item
-            title="Dark Mode"
-            description="Switch app appearance"
+            title={t('settings.darkMode')}
+            description={t('settings.darkModeDesc')}
             left={(props) => <List.Icon {...props} icon="theme-light-dark" />}
             right={() => (
               <Switch value={isDark} onValueChange={toggleDarkMode} color={COLORS.primary} />
             )}
+          />
+          <Divider />
+          <List.Item
+            title={t('settings.appLanguage')}
+            description="English, हिंदी, ગુજરાતી"
+            left={(props) => <List.Icon {...props} icon="translate" />}
+            right={(props) => <List.Icon {...props} icon="chevron-right" />}
+            onPress={() => navigation.getParent()?.navigate('LanguageSelection')}
           />
         </Surface>
 

@@ -1,0 +1,58 @@
+{
+  "tabs": {
+    "home": "હોમ",
+    "workers": "વર્કર્સ",
+    "entry": "એન્ટ્રી",
+    "history": "હિસ્ટ્રી",
+    "profile": "પ્રોફાઇલ"
+  },
+  "home": {
+    "welcome": "સ્વાગત છે,",
+    "todayUnits": "આજના યુનિટ્સ",
+    "todayEntries": "આજની એન્ટ્રીઝ",
+    "totalEntries": "કુલ એન્ટ્રીઝ",
+    "totalEarnings": "કુલ કમાણી",
+    "quickActions": "ઝડપી ક્રિયાઓ",
+    "newEntry": "નવી એન્ટ્રી",
+    "customers": "ગ્રાહકો",
+    "recentEntries": "તાજેતરની પ્રોડક્શન એન્ટ્રીઝ"
+  },
+  "settings": {
+    "appSettings": "એપ સેટિંગ્સ",
+    "notifications": "નોટિફિકેશન",
+    "notificationsDesc": "એન્ટ્રી અને ટાર્ગેટ એલર્ટ્સ",
+    "darkMode": "ડાર્ક મોડ",
+    "darkModeDesc": "એપનો દેખાવ બદલો",
+    "appLanguage": "એપ ભાષા",
+    "productionUsers": "પ્રોડક્શન અને યુઝર્સ",
+    "quantityRate": "ક્વોન્ટિટી અને રેટ સેટિંગ્સ",
+    "userManagement": "યુઝર મેનેજમેન્ટ",
+    "activityLogs": "એક્ટિવિટી લોગ્સ",
+    "syncBackup": "સિંક અને બેકઅપ",
+    "offlineSync": "ઓફલાઇન / સિંક સ્થિતિ",
+    "backupData": "ડેટા બેકઅપ",
+    "restoreData": "ડેટા રિસ્ટોર",
+    "helpSupport": "મદદ અને સપોર્ટ",
+    "aboutApp": "એપ વિશે",
+    "logout": "લોગઆઉટ"
+  },
+  "profile": {
+    "personalDetails": "વ્યક્તિગત વિગતો",
+    "productionOverview": "પ્રોડક્શન ઓવરવ્યૂ",
+    "paymentManagement": "પેમેન્ટ મેનેજમેન્ટ",
+    "productionReports": "પ્રોડક્શન રિપોર્ટ્સ",
+    "stock": "કાચો માલ અને સ્ટોક",
+    "attendance": "હાજરી",
+    "targets": "ટાર્ગેટ્સ",
+    "qrScan": "QR સ્કેન",
+    "dispatch": "ડિસ્પેચ અને સેલ્સ",
+    "analytics": "એનાલિટિક્સ",
+    "settings": "સેટિંગ્સ અને મેનેજમેન્ટ"
+  },
+  "common": {
+    "save": "સેવ કરો",
+    "cancel": "રદ કરો",
+    "continue": "આગળ વધો",
+    "selectLanguage": "ભાષા પસંદ કરો"
+  }
+}

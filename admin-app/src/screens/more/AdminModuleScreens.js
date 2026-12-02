@@ -2,10 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Avatar, Button, Card, Chip, Divider, IconButton, List, Searchbar, Snackbar, Surface, Switch, Text, TextInput } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
-import * as DocumentPicker from 'expo-document-picker';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
+import { launchImageLibrary } from 'react-native-image-picker';
 import { COLORS } from '../../constants/appTheme';
 import { adminApi, getSelectedBranch } from '../../services/api';
 
@@ -514,11 +511,25 @@ export function MunshiManagementScreen() {
                   icon={selectedUser?.avatar_url ? 'pencil-outline' : 'camera-outline'}
                   size={20}
                   onPress={async () => {
-                    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-                    if (!perm.granted) return;
-                    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
-                    if (!res.canceled && res.assets?.length) {
-                      setSelectedUser((p) => ({ ...p, avatar_url: res.assets[0].uri }));
+                    try {
+                      const res = await launchImageLibrary({ mediaType: 'photo', quality: 0.4, includeBase64: true });
+                      if (!res.didCancel && res.assets?.length) {
+                        const asset = res.assets[0];
+                        const uri = asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri;
+                        setSelectedUser((p) => ({ ...p, avatar_url: uri }));
+                      }
+                    } catch {
+                      try {
+                        const ExpoImagePicker = require('expo-image-picker');
+                        const perm = await ExpoImagePicker.requestMediaLibraryPermissionsAsync();
+                        if (!perm.granted) return;
+                        const r = await ExpoImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.4, base64: true });
+                        if (!r.canceled && r.assets?.length) {
+                          const a = r.assets[0];
+                          const uri = a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri;
+                          setSelectedUser((p) => ({ ...p, avatar_url: uri }));
+                        }
+                      } catch {}
                     }
                   }}
                 />

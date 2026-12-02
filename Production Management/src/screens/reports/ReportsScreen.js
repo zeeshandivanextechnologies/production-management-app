@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Button, Chip, DataTable, IconButton, Modal, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
-import * as Print from 'expo-print';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { COLORS } from '../../constants/appTheme';
 import { userApi } from '../../services/api';
 

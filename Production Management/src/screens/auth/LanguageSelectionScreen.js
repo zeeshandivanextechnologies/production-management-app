@@ -1,12 +1,24 @@
 import React, { useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Surface, Text, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useTranslation } from 'react-i18next';
 import { COLORS } from '../../constants/appTheme';
+import { setAppLanguage } from '../../i18n';
 
 export default function LanguageSelectionScreen({ navigation }) {
   const theme = useTheme();
-  const [selected, setSelected] = useState('hi');
+  const { t, i18n } = useTranslation();
+  const [selected, setSelected] = useState(i18n.language || 'en');
+
+  const handleContinue = async () => {
+    await setAppLanguage(selected);
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.replace('Login');
+    }
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -52,9 +64,9 @@ export default function LanguageSelectionScreen({ navigation }) {
         mode="contained"
         contentStyle={styles.btnContent}
         style={styles.btn}
-        onPress={() => navigation.replace('Login')}
+        onPress={handleContinue}
       >
-        Continue
+        {t('common.continue')}
       </Button>
     </View>
   );

@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 16,
-    paddingTop: 52,
+    paddingTop: 16,
     paddingBottom: 8,
   },
   title: {

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Avatar, Button, Divider, List, Snackbar, Surface, Text, TextInput } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
+import { launchImageLibrary } from 'react-native-image-picker';
 import { COLORS } from '../../constants/appTheme';
 import { adminApi, clearToken } from '../../services/api';
 
@@ -51,17 +51,27 @@ export default function AdminProfileScreen({ navigation }) {
   }, []);
 
   const handlePickAvatar = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      setSnack('Gallery permission required');
-      return;
+    let uri = null;
+    try {
+      const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.4, includeBase64: true });
+      if (!result.didCancel && result.assets?.length) {
+        const a = result.assets[0];
+        uri = a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri;
+      }
+    } catch {
+      const ExpoImagePicker = require('expo-image-picker');
+      const perm = await ExpoImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        setSnack('Gallery permission required');
+        return;
+      }
+      const result = await ExpoImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.4, base64: true });
+      if (!result.canceled && result.assets?.length) {
+        const a = result.assets[0];
+        uri = a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri;
+      }
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.7,
-    });
-    if (!result.canceled && result.assets?.length) {
-      const uri = result.assets[0].uri;
+    if (uri) {
       try {
         await adminApi.updateAvatar(uri);
         setUser((prev) => ({ ...prev, avatar_url: uri }));

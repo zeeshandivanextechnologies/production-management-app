@@ -1,22 +1,38 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Dialog, Divider, Portal, Surface, Text, useTheme } from 'react-native-paper';
 import { COLORS } from '../../constants/appTheme';
+import { userApi } from '../../services/api';
 
 export default function EntryDetailsScreen({ navigation, route }) {
   const theme = useTheme();
-  const entry = route.params?.entry || {
+  const initialEntry = route.params?.entry || {
     id: '1',
-    worker: 'Ramesh Kumar',
+    worker: 'Worker',
     shift: 'Morning',
-    qty: 1500,
-    amount: '₹180',
-    time: '10:30 AM',
+    qty: 0,
+    amount: '₹0',
+    time: '-',
     status: 'Confirmed',
   };
 
-  const [status, setStatus] = useState(entry.status);
+  const [entry, setEntry] = useState(initialEntry);
+  const [status, setStatus] = useState(initialEntry.status);
   const [dialogVisible, setDialogVisible] = useState(false);
+
+  useEffect(() => {
+    if (initialEntry?.id) {
+      userApi
+        .getEntryDetails(initialEntry.id)
+        .then((res) => {
+          if (res?.entry) {
+            setEntry((prev) => ({ ...prev, ...res.entry }));
+            setStatus(res.entry.status || 'Confirmed');
+          }
+        })
+        .catch(() => {});
+    }
+  }, [initialEntry?.id]);
 
   const handleCancelEntry = () => {
     setStatus('Cancelled');
@@ -72,30 +88,6 @@ export default function EntryDetailsScreen({ navigation, route }) {
           <Text style={[styles.val, { color: theme.colors.onSurface }]}>{entry.time}</Text>
         </View>
       </Surface>
-
-      {status !== 'Cancelled' ? (
-        <View style={styles.actions}>
-          <Button
-            mode="contained"
-            icon="pencil-outline"
-            style={styles.btn}
-            contentStyle={styles.btnContent}
-            onPress={() => navigation.navigate('EditEntry', { entry })}
-          >
-            Edit Entry
-          </Button>
-          <Button
-            mode="outlined"
-            icon="close-circle-outline"
-            textColor={COLORS.error}
-            style={[styles.btn, styles.cancelBtn]}
-            contentStyle={styles.btnContent}
-            onPress={() => setDialogVisible(true)}
-          >
-            Cancel Entry
-          </Button>
-        </View>
-      ) : null}
 
       <Portal>
         <Dialog visible={dialogVisible} onDismiss={() => setDialogVisible(false)}>

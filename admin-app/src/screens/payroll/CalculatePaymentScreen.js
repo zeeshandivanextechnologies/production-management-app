@@ -1,13 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Surface, Text, TextInput, useTheme } from 'react-native-paper';
 import { COLORS } from '../../constants/appTheme';
+import { adminApi } from '../../services/api';
 
 export default function CalculatePaymentScreen({ navigation }) {
   const theme = useTheme();
   const [units, setUnits] = useState('10000');
   const [rate, setRate] = useState('120');
   const [deduction, setDeduction] = useState('0');
+
+  useEffect(() => {
+    adminApi
+      .getRates()
+      .then((res) => {
+        const defaultRate = res?.rates?.[0]?.rate_per_1000;
+        if (defaultRate) setRate(String(Math.round(Number(defaultRate))));
+      })
+      .catch(() => {});
+  }, []);
 
   const totalEarned = Math.round(((Number(units) || 0) / 1000) * (Number(rate) || 0));
   const netPayable = Math.max(0, totalEarned - (Number(deduction) || 0));

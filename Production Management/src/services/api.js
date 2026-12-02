@@ -92,7 +92,7 @@ export const userApi = {
   getProductionOverview: (period = 'Today') =>
     request(`/admin/production-overview?period=${encodeURIComponent(period)}`),
   getStock: () => request('/admin/stock'),
-  getAttendance: () => request('/admin/user-attendance'),
+  getAttendance: (month) => request(`/admin/user-attendance${month ? `?month=${encodeURIComponent(month)}` : ''}`),
   getDispatches: () => request('/admin/dispatches'),
   getEntryDetails: (id) => request(`/admin/entry-details/${id}`),
   checkHealth: () => request('/health'),

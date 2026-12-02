@@ -1,16 +1,18 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, Card, Surface, Text, Button, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { COLORS } from '../../constants/appTheme';
 import { userApi } from '../../services/api';
 
 export default function HomeDashboardScreen({ navigation }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const [userName, setUserName] = useState('Worker');
   const [avatarUrl, setAvatarUrl] = useState(null);
+  const [branchName, setBranchName] = useState(null);
   const [statsData, setStatsData] = useState({
     todayUnits: '0',
     todayEntries: '0',
@@ -26,6 +28,7 @@ export default function HomeDashboardScreen({ navigation }) {
         .then((res) => {
           if (res?.userName) setUserName(res.userName);
           if (res?.avatarUrl !== undefined) setAvatarUrl(res.avatarUrl);
+          if (res?.branchName !== undefined) setBranchName(res.branchName);
           if (res?.stats) setStatsData(res.stats);
           if (res?.recentEntries) setRecentEntries(res.recentEntries);
         })
@@ -34,24 +37,26 @@ export default function HomeDashboardScreen({ navigation }) {
   );
 
   const statsCards = [
-    { label: "Today's Units", value: statsData.todayUnits, icon: 'clipboard-check-outline', color: COLORS.primary },
-    { label: "Today's Entries", value: statsData.todayEntries, icon: 'calendar-today', color: COLORS.secondary },
-    { label: 'Total Entries', value: statsData.totalEntries, icon: 'check-decagram-outline', color: '#D97706' },
-    { label: 'Total Earnings', value: statsData.totalEarnings, icon: 'currency-inr', color: COLORS.success },
+    { label: t('home.todayUnits'), value: statsData.todayUnits, icon: 'clipboard-check-outline', color: COLORS.primary },
+    { label: t('home.todayEntries'), value: statsData.todayEntries, icon: 'calendar-today', color: COLORS.secondary },
+    { label: t('home.totalEntries'), value: statsData.totalEntries, icon: 'check-decagram-outline', color: '#D97706' },
+    { label: t('home.totalEarnings'), value: statsData.totalEarnings, icon: 'currency-inr', color: COLORS.success },
   ];
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: theme.colors.background }]} contentContainerStyle={styles.content}>
-      <LinearGradient
-        colors={[COLORS.primary, COLORS.primaryLight]}
-        style={styles.headerBanner}
-      >
+      <View style={[styles.headerBanner, { backgroundColor: COLORS.primary }]}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={styles.greeting}>Welcome,</Text>
+            <Text style={styles.greeting}>{t('home.welcome')}</Text>
             <Text variant="headlineSmall" style={styles.userName}>
               {userName}
             </Text>
+            {branchName ? (
+              <Text style={{ color: '#E0E7FF', fontSize: 12, marginTop: 2 }}>
+                Branch: {branchName}
+              </Text>
+            ) : null}
           </View>
           {avatarUrl ? (
             <Avatar.Image size={46} source={{ uri: avatarUrl }} />
@@ -59,7 +64,7 @@ export default function HomeDashboardScreen({ navigation }) {
             <Avatar.Icon size={46} icon="account" style={styles.avatar} />
           )}
         </View>
-      </LinearGradient>
+      </View>
 
       <View style={styles.statsGrid}>
         {statsCards.map((item) => (
@@ -75,29 +80,7 @@ export default function HomeDashboardScreen({ navigation }) {
         ))}
       </View>
 
-      <View style={styles.sectionHeader}>
-        <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-          Quick Actions
-        </Text>
-      </View>
-      <View style={styles.actionsRow}>
-        <Button
-          mode="contained"
-          icon="plus-circle-outline"
-          style={styles.actionBtn}
-          onPress={() => navigation.navigate('Entry')}
-        >
-          New Entry
-        </Button>
-        <Button
-          mode="outlined"
-          icon="store-outline"
-          style={styles.actionBtn}
-          onPress={() => navigation.getParent()?.navigate('Customers')}
-        >
-          Customers
-        </Button>
-      </View>
+    
 
       <View style={styles.sectionHeader}>
         <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>

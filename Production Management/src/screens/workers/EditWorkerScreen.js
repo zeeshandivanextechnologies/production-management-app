@@ -8,8 +8,8 @@ import {
   View,
 } from 'react-native';
 import { Avatar, Button, Chip, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import { COLORS } from '../../constants/appTheme';
 import { userApi } from '../../services/api';
 
@@ -20,6 +20,7 @@ export default function EditWorkerScreen({ navigation, route }) {
   const [firstName, setFirstName] = useState(worker.firstName || (worker.name ? worker.name.split(' ')[0] : ''));
   const [lastName, setLastName] = useState(worker.lastName || (worker.name ? worker.name.split(' ').slice(1).join(' ') : ''));
   const [gender, setGender] = useState(worker.gender && worker.gender !== '-' ? worker.gender : 'Male');
+  const [maritalStatus, setMaritalStatus] = useState(worker.maritalStatus && worker.maritalStatus !== '-' ? worker.maritalStatus : 'Single');
   const [dob, setDob] = useState(worker.dob && worker.dob !== '-' ? worker.dob : '');
   const [address, setAddress] = useState(worker.address && worker.address !== '-' ? worker.address : '');
   const [avatarUri, setAvatarUri] = useState(worker.avatar_url || null);
@@ -53,6 +54,7 @@ export default function EditWorkerScreen({ navigation, route }) {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           avatar_url: avatarUri,
+          maritalStatus,
         });
       }
       navigation.goBack();
@@ -116,6 +118,19 @@ export default function EditWorkerScreen({ navigation, route }) {
                 key={item}
                 selected={gender === item}
                 onPress={() => setGender(item)}
+              >
+                {item}
+              </Chip>
+            ))}
+          </View>
+
+          <Text style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>Marital Status</Text>
+          <View style={[styles.chipRow, { flexWrap: 'wrap' }]}>
+            {['Single', 'Married', 'Divorced', 'Widowed'].map((item) => (
+              <Chip
+                key={item}
+                selected={maritalStatus === item}
+                onPress={() => setMaritalStatus(item)}
               >
                 {item}
               </Chip>

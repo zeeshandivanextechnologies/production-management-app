@@ -1,0 +1,58 @@
+{
+  "tabs": {
+    "home": "होम",
+    "workers": "वर्कर्स",
+    "entry": "एंट्री",
+    "history": "हिस्ट्री",
+    "profile": "प्रोफाइल"
+  },
+  "home": {
+    "welcome": "स्वागत है,",
+    "todayUnits": "आज की यूनिट्स",
+    "todayEntries": "आज की एंट्रीज",
+    "totalEntries": "कुल एंट्रीज",
+    "totalEarnings": "कुल कमाई",
+    "quickActions": "त्वरित कार्य",
+    "newEntry": "नई एंट्री",
+    "customers": "ग्राहक",
+    "recentEntries": "हालिया प्रोडक्शन एंट्रीज"
+  },
+  "settings": {
+    "appSettings": "ऐप सेटिंग्स",
+    "notifications": "नोटिफिकेशन",
+    "notificationsDesc": "एंट्री और टारगेट अलर्ट्स",
+    "darkMode": "डार्क मोड",
+    "darkModeDesc": "ऐप का रंग बदलें",
+    "appLanguage": "ऐप भाषा",
+    "productionUsers": "प्रोडक्शन और यूजर्स",
+    "quantityRate": "क्वांटिटी और रेट सेटिंग्स",
+    "userManagement": "यूजर मैनेजमेंट और अनुमतियां",
+    "activityLogs": "एक्टिविटी लॉग्स",
+    "syncBackup": "सिंक और बैकअप",
+    "offlineSync": "ऑफलाइन / सिंक स्थिति",
+    "backupData": "डेटा बैकअप करें",
+    "restoreData": "डेटा रिस्टोर करें",
+    "helpSupport": "सहायता और सपोर्ट",
+    "aboutApp": "ऐप के बारे में",
+    "logout": "लॉगआउट"
+  },
+  "profile": {
+    "personalDetails": "व्यक्तिगत विवरण",
+    "productionOverview": "प्रोडक्शन ओवरव्यू",
+    "paymentManagement": "पेमेंट मैनेजमेंट",
+    "productionReports": "प्रोडक्शन रिपोर्ट्स",
+    "stock": "कच्चा माल और स्टॉक",
+    "attendance": "उपस्थिति (Attendance)",
+    "targets": "टारगेट्स",
+    "qrScan": "QR स्कैन",
+    "dispatch": "डिस्पैच और सेल्स",
+    "analytics": "एनालिटिक्स",
+    "settings": "सेटिंग्स और मैनेजमेंट"
+  },
+  "common": {
+    "save": "सेव करें",
+    "cancel": "रद्द करें",
+    "continue": "आगे बढ़ें",
+    "selectLanguage": "भाषा चुनें"
+  }
+}

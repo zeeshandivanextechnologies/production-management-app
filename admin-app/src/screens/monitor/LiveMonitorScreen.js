@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, Modal, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Modal, Platform, RefreshControl, ScrollView, StyleSheet, ToastAndroid, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Avatar, Button, Card, Chip, Divider, IconButton, Searchbar, Snackbar, Surface, Text, TextInput } from 'react-native-paper';
 import { COLORS } from '../../constants/appTheme';
 import { adminApi, getSelectedBranch } from '../../services/api';
@@ -19,6 +19,7 @@ export default function LiveMonitorScreen() {
   const [calendarModalVisible, setCalendarModalVisible] = useState(false);
   const [qtyInput, setQtyInput] = useState('');
   const [editingEntryId, setEditingEntryId] = useState(null);
+  const [deleteConfirmEntry, setDeleteConfirmEntry] = useState(null);
   const [msg, setMsg] = useState('');
 
   const loadWorkers = useCallback(async () => {
@@ -64,6 +65,10 @@ export default function LiveMonitorScreen() {
           rate_per_1000: 170,
         });
         setMsg('Daily work added!');
+        if (Platform.OS === 'android') {
+          ToastAndroid.show(`${selectedWorker.first_name || 'Worker'} ki entry add ho gayi!`, ToastAndroid.SHORT);
+        }
+        Alert.alert('Entry Added', `${selectedWorker.first_name || 'Worker'} ki entry add ho gayi hai!`);
       }
       setQtyInput('');
       const res = await adminApi.getWorkerSummary(selectedWorker.id, month);
@@ -326,16 +331,46 @@ export default function LiveMonitorScreen() {
                     <Button
                       compact
                       textColor={COLORS.error}
-                      onPress={async () => {
-                        await adminApi.deleteEntry(e.id);
-                        setMsg('Entry deleted!');
-                        const res = await adminApi.getWorkerSummary(selectedWorker.id, month);
-                        setSummary(res);
-                      }}
+                      onPress={() => setDeleteConfirmEntry(e)}
                     >
                       Delete
                     </Button>
                   </View>
+
+      <Modal visible={!!deleteConfirmEntry} transparent animationType="fade" onRequestClose={() => setDeleteConfirmEntry(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 24 }}>
+          <Surface style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20 }} elevation={4}>
+            <Text variant="titleMedium" style={{ fontWeight: '700', marginBottom: 8 }}>
+              Confirm Delete
+            </Text>
+            <Text style={{ color: COLORS.textSecondary, marginBottom: 18 }}>
+              Are you sure you want to delete this entry ({deleteConfirmEntry?.qty_total || 0} units)?
+            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>
+              <Button onPress={() => setDeleteConfirmEntry(null)}>Cancel</Button>
+              <Button
+                mode="contained"
+                buttonColor={COLORS.error}
+                onPress={async () => {
+                  const target = deleteConfirmEntry;
+                  setDeleteConfirmEntry(null);
+                  if (!target) return;
+                  await adminApi.deleteEntry(target.id);
+                  setMsg('Entry deleted!');
+                  if (Platform.OS === 'android') {
+                    ToastAndroid.show('Entry deleted!', ToastAndroid.SHORT);
+                  }
+                  Alert.alert('Entry Deleted', 'Entry delete ho gayi hai!');
+                  const res = await adminApi.getWorkerSummary(selectedWorker.id, month);
+                  setSummary(res);
+                }}
+              >
+                Delete
+              </Button>
+            </View>
+          </Surface>
+        </View>
+      </Modal>
                 </Surface>
               ))}
           </ScrollView>

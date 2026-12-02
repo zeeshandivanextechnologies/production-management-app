@@ -18,6 +18,7 @@ router.post('/send-otp', async (req, res) => {
     const key = email.trim().toLowerCase();
     const otp = String(Math.floor(100000 + Math.random() * 900000));
     otpStore.set(key, { otp, expiresAt: Date.now() + 5 * 60 * 1000 });
+    console.log(`[OTP] ${key} => ${otp}`);
     sendOtpEmail(key, otp).catch((err) => console.error('OTP email error:', err.message));
     res.json({ message: 'OTP sent successfully' });
   } catch (err) {
@@ -126,6 +127,7 @@ router.post('/login', async (req, res) => {
       const key = user.email.trim().toLowerCase();
       const otp = String(Math.floor(100000 + Math.random() * 900000));
       otpStore.set(key, { otp, expiresAt: Date.now() + 5 * 60 * 1000 });
+    console.log(`[OTP] ${key} => ${otp}`);
       sendOtpEmail(key, otp).catch((err) => console.error('Login OTP error:', err.message));
     }
 
@@ -151,7 +153,7 @@ router.post('/login', async (req, res) => {
 router.get('/me', authenticate, async (req, res) => {
   try {
     const result = await db.query(
-      'SELECT id, employee_id, first_name, last_name, email, mobile, dob, gender, address, aadhaar, pan_card, role, avatar_url, is_active FROM users WHERE id = $1',
+      'SELECT id, employee_id, first_name, last_name, email, mobile, dob, gender, address, aadhaar, pan_card, marital_status, role, avatar_url, is_active FROM users WHERE id = $1',
       [req.user.id]
     );
     if (result.rowCount === 0) {

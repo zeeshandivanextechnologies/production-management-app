@@ -1,37 +1,52 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Avatar, Button, Divider, List, Snackbar, Surface, Text, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { COLORS } from '../../constants/appTheme';
 import { clearToken, userApi } from '../../services/api';
 
 export default function ProfileScreen({ navigation }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [snack, setSnack] = useState('');
 
-  useEffect(() => {
-    userApi
-      .getMe()
-      .then((res) => setUser(res.user))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      userApi
+        .getMe()
+        .then((res) => setUser(res.user))
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    }, [])
+  );
 
   const handlePickAvatar = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      setSnack('Gallery permission required');
-      return;
+    let uri = null;
+    try {
+      const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.4, includeBase64: true });
+      if (!result.didCancel && result.assets?.length) {
+        const a = result.assets[0];
+        uri = a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri;
+      }
+    } catch {
+      const ExpoImagePicker = require('expo-image-picker');
+      const perm = await ExpoImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        setSnack('Gallery permission required');
+        return;
+      }
+      const result = await ExpoImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.4, base64: true });
+      if (!result.canceled && result.assets?.length) {
+        const a = result.assets[0];
+        uri = a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri;
+      }
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.7,
-    });
-    if (!result.canceled && result.assets?.length) {
-      const uri = result.assets[0].uri;
+    if (uri) {
       try {
         await userApi.updateAvatar(uri);
         setUser((prev) => ({ ...prev, avatar_url: uri }));
@@ -82,7 +97,7 @@ export default function ProfileScreen({ navigation }) {
 
         <Surface style={[styles.menuCard, { backgroundColor: theme.colors.surface }]} elevation={1}>
           <List.Accordion
-            title="Personal Details"
+            title={t('profile.personalDetails')}
             description="Phone, Email, Aadhaar & Address"
             left={(props) => <List.Icon {...props} icon="account-details-outline" />}
             style={{ backgroundColor: theme.colors.surface }}
@@ -107,6 +122,12 @@ export default function ProfileScreen({ navigation }) {
             />
             <Divider />
             <List.Item
+              title="Marital Status"
+              description={user?.marital_status || 'N/A'}
+              left={(props) => <List.Icon {...props} icon="heart-outline" />}
+            />
+            <Divider />
+            <List.Item
               title="Address"
               description={user?.address || 'N/A'}
               descriptionNumberOfLines={2}
@@ -115,7 +136,7 @@ export default function ProfileScreen({ navigation }) {
           </List.Accordion>
           <Divider />
           <List.Item
-            title="Production Reports"
+            title={t('profile.productionReports')}
             description="Daily, Weekly, Monthly & Export"
             left={(props) => <List.Icon {...props} icon="file-chart-outline" />}
             right={(props) => <List.Icon {...props} icon="chevron-right" />}
@@ -123,7 +144,7 @@ export default function ProfileScreen({ navigation }) {
           />
           <Divider />
           <List.Item
-            title="Production Overview"
+            title={t('profile.productionOverview')}
             description="Summary, shifts & top workers"
             left={(props) => <List.Icon {...props} icon="chart-box-outline" />}
             right={(props) => <List.Icon {...props} icon="chevron-right" />}
@@ -179,7 +200,7 @@ export default function ProfileScreen({ navigation }) {
           />
           <Divider />
           <List.Item
-            title="Payment Management"
+            title={t('profile.paymentManagement')}
             description="Pending, History, Calculator & Receipts"
             left={(props) => <List.Icon {...props} icon="cash-multiple" />}
             right={(props) => <List.Icon {...props} icon="chevron-right" />}

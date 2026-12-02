@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, ActivityIndicator } from 'react-native-paper';
-import { LinearGradient } from 'expo-linear-gradient';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../../constants/appTheme';
 import { getToken } from '../../services/api';
 
@@ -17,10 +16,7 @@ export default function SplashScreen({ navigation }) {
   }, [navigation]);
 
   return (
-    <LinearGradient
-      colors={[COLORS.primary, '#1E40AF', COLORS.primaryLight]}
-      style={styles.container}
-    >
+    <View style={[styles.container, { backgroundColor: COLORS.primary }]}>
       <View style={styles.logoContainer}>
         <View style={styles.iconCircle}>
           <MaterialCommunityIcons name="factory" size={52} color={COLORS.primary} />
@@ -37,7 +33,7 @@ export default function SplashScreen({ navigation }) {
         <ActivityIndicator animating color="#FFFFFF" size="small" />
         <Text style={styles.loadingText}>Loading...</Text>
       </View>
-    </LinearGradient>
+    </View>
   );
 }
 

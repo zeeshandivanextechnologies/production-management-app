@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Avatar, Button, Divider, List, Snackbar, Surface, Text, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
+import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../constants/appTheme';
 import { userApi } from '../../services/api';
 
@@ -15,22 +16,24 @@ export default function WorkerDetailsScreen({ navigation, route }) {
   const [avatarUri, setAvatarUri] = useState(initialWorker.avatar_url || null);
   const [snackVisible, setSnackVisible] = useState(false);
 
-  useEffect(() => {
-    if (initialWorker?.id) {
-      userApi
-        .getWorkerDetails(initialWorker.id)
-        .then((res) => {
-          if (res?.worker) {
-            setWorkerData((prev) => ({ ...prev, ...res.worker }));
-            if (res.worker.avatar_url) setAvatarUri(res.worker.avatar_url);
-          }
-          if (res?.stats?.todayUnits !== undefined) {
-            setTodayUnits(res.stats.todayUnits);
-          }
-        })
-        .catch(() => {});
-    }
-  }, [initialWorker?.id]);
+  useFocusEffect(
+    useCallback(() => {
+      if (initialWorker?.id) {
+        userApi
+          .getWorkerDetails(initialWorker.id)
+          .then((res) => {
+            if (res?.worker) {
+              setWorkerData((prev) => ({ ...prev, ...res.worker }));
+              if (res.worker.avatar_url) setAvatarUri(res.worker.avatar_url);
+            }
+            if (res?.stats?.todayUnits !== undefined) {
+              setTodayUnits(res.stats.todayUnits);
+            }
+          })
+          .catch(() => {});
+      }
+    }, [initialWorker?.id])
+  );
 
   const firstName = workerData.firstName || (workerData.name ? workerData.name.split(' ')[0] : 'Worker');
   const lastName = workerData.lastName || (workerData.name ? workerData.name.split(' ').slice(1).join(' ') : '');
@@ -38,17 +41,31 @@ export default function WorkerDetailsScreen({ navigation, route }) {
   const isActive = workerData.active !== undefined ? workerData.active : true;
 
   const handlePickAvatar = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      setSnackVisible(true);
-      return;
+    let uri = null;
+    try {
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        quality: 0.4,
+        includeBase64: true,
+      });
+      if (!result.didCancel && result.assets?.length) {
+        const asset = result.assets[0];
+        uri = asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri;
+      }
+    } catch {
+      const ExpoImagePicker = require('expo-image-picker');
+      const perm = await ExpoImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        setSnackVisible(true);
+        return;
+      }
+      const result = await ExpoImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.4, base64: true });
+      if (!result.canceled && result.assets?.length) {
+        const asset = result.assets[0];
+        uri = asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri;
+      }
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.7,
-    });
-    if (!result.canceled && result.assets?.length) {
-      const uri = result.assets[0].uri;
+    if (uri) {
       setAvatarUri(uri);
       if (workerData.id) {
         userApi.updateWorkerProfile(workerData.id, { avatar_url: uri }).catch(() => {});
@@ -65,6 +82,7 @@ export default function WorkerDetailsScreen({ navigation, route }) {
     gender: workerData.gender || '-',
     address: workerData.address || '-',
     aadhaar: workerData.aadhaar || '-',
+    maritalStatus: workerData.maritalStatus || '-',
     employeeId: workerData.employeeId || `EMP-${workerData.id || '1'}`,
     shift: workerData.shift || 'Morning',
     rate: workerData.rate || '0',
@@ -165,6 +183,12 @@ export default function WorkerDetailsScreen({ navigation, route }) {
             title="Gender"
             description={details.gender}
             left={(props) => <List.Icon {...props} icon="gender-male-female" />}
+          />
+          <Divider />
+          <List.Item
+            title="Marital Status"
+            description={details.maritalStatus}
+            left={(props) => <List.Icon {...props} icon="heart-outline" />}
           />
           <Divider />
           <List.Item

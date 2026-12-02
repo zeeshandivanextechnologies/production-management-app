@@ -389,29 +389,27 @@ router.get('/entry-details/:id', authenticate, async (req, res) => {
   }
 });
 
-// User Attendance (User App - scoped to logged-in worker)
+// User Attendance (User App - monthly calendar scoped to logged-in worker)
 router.get('/user-attendance', authenticate, async (req, res) => {
   try {
+    const month = req.query.month || new Date().toISOString().slice(0, 7);
     const isWorker = req.user?.role === 'worker';
-    const params = isWorker ? [req.user.id] : [];
-    const workerFilter = isWorker ? 'AND u.id = $1' : '';
+    const params = isWorker ? [month, req.user.id] : [month];
+    const workerFilter = isWorker ? 'AND pe.worker_id = $2' : '';
 
     const result = await db.query(
-      `SELECT u.id,
-             COALESCE(u.first_name || ' ' || u.last_name, 'Worker') AS name,
-             COALESCE((SELECT SUM(pe.qty_total) FROM production_entries pe WHERE pe.worker_id = u.id AND pe.entry_date = CURRENT_DATE), 0) AS today_qty
-       FROM users u
-       WHERE u.role = 'worker' AND u.is_active = true ${workerFilter}
-       ORDER BY u.first_name ASC`,
+      `SELECT DISTINCT TO_CHAR(pe.entry_date, 'YYYY-MM-DD') AS date_str
+       FROM production_entries pe
+       WHERE TO_CHAR(pe.entry_date, 'YYYY-MM') = $1
+         AND COALESCE(pe.status, 'confirmed') != 'cancelled'
+         AND pe.qty_total > 0
+         ${workerFilter}
+       ORDER BY date_str ASC`,
       params
     );
 
-    const list = result.rows.map((r) => ({
-      id: String(r.id),
-      name: r.name,
-      status: Number(r.today_qty || 0) > 0 ? 'Present' : 'Absent',
-    }));
-    res.json({ list });
+    const presentDates = result.rows.map((r) => r.date_str);
+    res.json({ month, presentDates });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1035,7 +1033,7 @@ router.get('/worker-details/:id', authenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const userRes = await db.query(
-      `SELECT id, first_name, last_name, email, mobile, is_active, avatar_url
+      `SELECT id, first_name, last_name, email, mobile, is_active, avatar_url, dob, gender, address, aadhaar, marital_status
        FROM users
        WHERE id = $1`,
       [id]
@@ -1049,7 +1047,7 @@ router.get('/worker-details/:id', authenticate, async (req, res) => {
       `SELECT COUNT(*)::int AS total_entries,
               COALESCE(SUM(qty_total), 0) AS total_units,
               COALESCE(SUM(amount), 0) AS total_earnings,
-              COALESCE(SUM(CASE WHEN entry_date = CURRENT_DATE THEN quantity ELSE 0 END), 0) AS today_units
+              COALESCE(SUM(CASE WHEN entry_date = CURRENT_DATE THEN qty_total ELSE 0 END), 0) AS today_units
        FROM production_entries
        WHERE worker_id = $1`,
       [id]
@@ -1068,6 +1066,11 @@ router.get('/worker-details/:id', authenticate, async (req, res) => {
         phone: u.mobile || '',
         active: Boolean(u.is_active),
         avatar_url: u.avatar_url || null,
+        dob: u.dob || '-',
+        gender: u.gender || '-',
+        address: u.address || '-',
+        aadhaar: u.aadhaar || '-',
+        maritalStatus: u.marital_status || '-',
         employeeId: `EMP-${1000 + Number(u.id)}`,
         rate: String(computedRate),
       },
@@ -1088,15 +1091,16 @@ router.get('/worker-details/:id', authenticate, async (req, res) => {
 router.patch('/worker-profile/:id', authenticate, async (req, res) => {
   try {
     const { id } = req.params;
-    const { firstName, lastName, avatar_url } = req.body;
+    const { firstName, lastName, avatar_url, maritalStatus } = req.body;
     const result = await db.query(
       `UPDATE users
        SET first_name = COALESCE($1, first_name),
            last_name = COALESCE($2, last_name),
-           avatar_url = COALESCE($3, avatar_url)
-       WHERE id = $4
-       RETURNING id, first_name, last_name, avatar_url`,
-      [firstName || null, lastName || null, avatar_url || null, id]
+           avatar_url = COALESCE($3, avatar_url),
+           marital_status = COALESCE($4, marital_status)
+       WHERE id = $5
+       RETURNING id, first_name, last_name, avatar_url, marital_status`,
+      [firstName || null, lastName || null, avatar_url || null, maritalStatus || null, id]
     );
     if (!result.rows.length) {
       return res.status(404).json({ error: 'Worker not found' });
@@ -1114,10 +1118,17 @@ router.get('/home-dashboard', authenticate, async (req, res) => {
     const params = isWorker ? [req.user.id] : [];
     const whereClause = isWorker ? 'WHERE pe.worker_id = $1' : '';
 
-    const userRes = await db.query(`SELECT first_name, last_name, avatar_url FROM users WHERE id = $1`, [req.user.id]);
+    const userRes = await db.query(
+      `SELECT u.first_name, u.last_name, u.avatar_url, b.name AS branch_name
+       FROM users u
+       LEFT JOIN branches b ON u.branch_id = b.id
+       WHERE u.id = $1`,
+      [req.user.id]
+    );
     const u = userRes.rows[0] || {};
     const userName = `${u.first_name || ''} ${u.last_name || ''}`.trim() || 'Worker';
     const avatarUrl = u.avatar_url || null;
+    const branchName = u.branch_name || null;
 
     const statsRes = await db.query(
       `SELECT COUNT(*)::int AS total_entries,
@@ -1155,6 +1166,7 @@ router.get('/home-dashboard', authenticate, async (req, res) => {
     res.json({
       userName,
       avatarUrl,
+      branchName,
       stats: {
         todayUnits: Number(s.today_units || 0).toLocaleString('en-IN'),
         todayEntries: String(s.today_entries || 0),
@@ -1263,29 +1275,27 @@ router.get('/entry-details/:id', authenticate, async (req, res) => {
   }
 });
 
-// User Attendance (User App - scoped to logged-in worker)
+// User Attendance (User App - monthly calendar scoped to logged-in worker)
 router.get('/user-attendance', authenticate, async (req, res) => {
   try {
+    const month = req.query.month || new Date().toISOString().slice(0, 7);
     const isWorker = req.user?.role === 'worker';
-    const params = isWorker ? [req.user.id] : [];
-    const workerFilter = isWorker ? 'AND u.id = $1' : '';
+    const params = isWorker ? [month, req.user.id] : [month];
+    const workerFilter = isWorker ? 'AND pe.worker_id = $2' : '';
 
     const result = await db.query(
-      `SELECT u.id,
-             COALESCE(u.first_name || ' ' || u.last_name, 'Worker') AS name,
-             COALESCE((SELECT SUM(pe.qty_total) FROM production_entries pe WHERE pe.worker_id = u.id AND pe.entry_date = CURRENT_DATE), 0) AS today_qty
-       FROM users u
-       WHERE u.role = 'worker' AND u.is_active = true ${workerFilter}
-       ORDER BY u.first_name ASC`,
+      `SELECT DISTINCT TO_CHAR(pe.entry_date, 'YYYY-MM-DD') AS date_str
+       FROM production_entries pe
+       WHERE TO_CHAR(pe.entry_date, 'YYYY-MM') = $1
+         AND COALESCE(pe.status, 'confirmed') != 'cancelled'
+         AND pe.qty_total > 0
+         ${workerFilter}
+       ORDER BY date_str ASC`,
       params
     );
 
-    const list = result.rows.map((r) => ({
-      id: String(r.id),
-      name: r.name,
-      status: Number(r.today_qty || 0) > 0 ? 'Present' : 'Absent',
-    }));
-    res.json({ list });
+    const presentDates = result.rows.map((r) => r.date_str);
+    res.json({ month, presentDates });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

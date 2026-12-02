@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Button, HelperText, Surface, Text, TextInput, useTheme } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS } from '../../constants/appTheme';
 import { saveToken, userApi } from '../../services/api';
 

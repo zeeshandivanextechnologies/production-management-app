@@ -7,8 +7,7 @@ import {
   Surface,
   Text,
 } from "react-native-paper";
-import { LinearGradient } from "expo-linear-gradient";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS } from "../../constants/appTheme";
 import { adminApi } from "../../services/api";
 
@@ -90,10 +89,7 @@ export default function AdminDashboardScreen({ navigation }) {
         />
       }
     >
-      <LinearGradient
-        colors={[COLORS.primary, COLORS.primaryLight]}
-        style={styles.banner}
-      >
+      <View style={[styles.banner, { backgroundColor: COLORS.primary }]}>
         <View style={styles.bannerRow}>
           <View>
             <TouchableOpacity
@@ -120,7 +116,7 @@ export default function AdminDashboardScreen({ navigation }) {
             Alerts
           </Button>
         </View>
-      </LinearGradient>
+      </View>
 
       <View style={styles.kpiGrid}>
         {kpiCards.map((item) => (

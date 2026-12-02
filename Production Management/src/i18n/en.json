@@ -1,0 +1,58 @@
+{
+  "tabs": {
+    "home": "Home",
+    "workers": "Workers",
+    "entry": "Entry",
+    "history": "History",
+    "profile": "Profile"
+  },
+  "home": {
+    "welcome": "Welcome,",
+    "todayUnits": "Today's Units",
+    "todayEntries": "Today's Entries",
+    "totalEntries": "Total Entries",
+    "totalEarnings": "Total Earnings",
+    "quickActions": "Quick Actions",
+    "newEntry": "New Entry",
+    "customers": "Customers",
+    "recentEntries": "Recent Production Entries"
+  },
+  "settings": {
+    "appSettings": "App Settings",
+    "notifications": "Notifications",
+    "notificationsDesc": "Alerts for entries & targets",
+    "darkMode": "Dark Mode",
+    "darkModeDesc": "Switch app appearance",
+    "appLanguage": "App Language",
+    "productionUsers": "Production & Users",
+    "quantityRate": "Quantity & Rate Settings",
+    "userManagement": "User Management & Permissions",
+    "activityLogs": "Activity Logs",
+    "syncBackup": "Sync & Backup",
+    "offlineSync": "Offline / Sync Status",
+    "backupData": "Backup Data",
+    "restoreData": "Restore Data",
+    "helpSupport": "Help & Support",
+    "aboutApp": "About App",
+    "logout": "Logout"
+  },
+  "profile": {
+    "personalDetails": "Personal Details",
+    "productionOverview": "Production Overview",
+    "paymentManagement": "Payment Management",
+    "productionReports": "Production Reports",
+    "stock": "Raw Material & Stock",
+    "attendance": "Attendance",
+    "targets": "Targets",
+    "qrScan": "QR Scan",
+    "dispatch": "Dispatch & Sales",
+    "analytics": "Analytics",
+    "settings": "Settings & Management"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "selectLanguage": "Select Language"
+  }
+}
