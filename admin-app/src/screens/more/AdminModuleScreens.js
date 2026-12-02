@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Avatar, Button, Card, Chip, Divider, IconButton, List, Searchbar, Snackbar, Surface, Switch, Text, TextInput } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { launchImageLibrary } from 'react-native-image-picker';
+import * as ExpoImagePicker from 'expo-image-picker';
 import { COLORS } from '../../constants/appTheme';
 import { adminApi, getSelectedBranch } from '../../services/api';
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ActivityIndicator, Avatar, Button, Divider, List, Snackbar, Surface, Text, TextInput } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { launchImageLibrary } from 'react-native-image-picker';
+import * as ExpoImagePicker from 'expo-image-picker';
 import { COLORS } from '../../constants/appTheme';
 import { adminApi, clearToken } from '../../services/api';
 
