@@ -1,0 +1,73 @@
+name: Build Android APKs
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-user-app:
+    name: Build Production Management APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        working-directory: Production Management
+        run: npm install --legacy-peer-deps
+
+      - name: Expo prebuild Android
+        working-directory: Production Management
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Build Release APK
+        working-directory: Production Management/android
+        run: ./gradlew assembleRelease
+
+      - name: Upload User App APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-management-apk
+          path: Production Management/android/app/build/outputs/apk/release/app-release.apk
+
+  build-admin-app:
+    name: Build Admin App APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        working-directory: admin-app
+        run: npm install --legacy-peer-deps
+
+      - name: Expo prebuild Android
+        working-directory: admin-app
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Build Release APK
+        working-directory: admin-app/android
+        run: ./gradlew assembleRelease
+
+      - name: Upload Admin App APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-app-apk
+          path: admin-app/android/app/build/outputs/apk/release/app-release.apk
