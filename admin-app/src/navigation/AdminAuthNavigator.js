@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AdminLoginScreen from '../screens/auth/AdminLoginScreen';
 import AdminRegisterScreen from '../screens/auth/AdminRegisterScreen';
 import AdminOtpScreen from '../screens/auth/AdminOtpScreen';
+import SetMpinScreen from '../screens/auth/SetMpinScreen';
 import FactorySelectScreen from '../screens/auth/FactorySelectScreen';
 import AdminTabNavigator from './AdminTabNavigator';
 import NotificationsCenterScreen from '../screens/dashboard/NotificationsCenterScreen';
@@ -40,6 +41,7 @@ export default function AdminAuthNavigator() {
       <Stack.Screen name="AdminLogin" component={AdminLoginScreen} />
       <Stack.Screen name="AdminRegister" component={AdminRegisterScreen} />
       <Stack.Screen name="AdminOtp" component={AdminOtpScreen} />
+      <Stack.Screen name="SetMpin" component={SetMpinScreen} />
       <Stack.Screen name="FactorySelect" component={FactorySelectScreen} />
       <Stack.Screen name="AdminTabs" component={AdminTabNavigator} />
       <Stack.Screen name="NotificationsCenter" component={NotificationsCenterScreen} options={{ headerShown: true, title: 'Notifications Center' }} />

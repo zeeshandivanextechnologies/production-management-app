@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { ActivityIndicator, Avatar, Button, Divider, List, Snackbar, Surface, Text, TextInput } from 'react-native-paper';
+import { ActivityIndicator, Avatar, Button, Divider, List, Snackbar, Surface, Switch, Text, TextInput } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ExpoImagePicker from 'expo-image-picker';
+import * as LocalAuthentication from 'expo-local-authentication';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS } from '../../constants/appTheme';
-import { adminApi, clearToken } from '../../services/api';
+import { adminApi, clearToken, getToken } from '../../services/api';
 
 export default function AdminProfileScreen({ navigation }) {
   const [user, setUser] = useState(null);
@@ -13,6 +15,18 @@ export default function AdminProfileScreen({ navigation }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [snack, setSnack] = useState('');
+  const [bioEnabled, setBioEnabled] = useState(false);
+  const [mpinInput, setMpinInput] = useState('');
+  const [hasMpin, setHasMpin] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem('admin_biometric_enabled')
+      .then((v) => setBioEnabled(v === 'true'))
+      .catch(() => {});
+    AsyncStorage.getItem('admin_mpin')
+      .then((v) => setHasMpin(!!v))
+      .catch(() => {});
+  }, []);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -107,6 +121,7 @@ export default function AdminProfileScreen({ navigation }) {
 
   const handleLogout = async () => {
     await clearToken();
+    await AsyncStorage.removeItem('admin_otp_logged_in');
     navigation.getParent()?.reset({
       index: 0,
       routes: [{ name: 'AdminLogin' }],
@@ -118,7 +133,40 @@ export default function AdminProfileScreen({ navigation }) {
   }
 
   if (error || !user) {
-    return (
+    const handleToggleBiometric = async (val) => {
+    if (val) {
+      try {
+        const hasHardware = await LocalAuthentication.hasHardwareAsync();
+        const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+        if (!hasHardware || !isEnrolled) {
+          setSnack('Fingerprint / Face Lock not set up on this device');
+          return;
+        }
+        const authRes = await LocalAuthentication.authenticateAsync({
+          promptMessage: 'Verify Fingerprint / Face Lock to Enable',
+          fallbackLabel: 'Use Device PIN',
+        });
+        if (!authRes.success) {
+          setSnack('Biometric verification cancelled');
+          return;
+        }
+        const tok = await getToken();
+        if (tok) await AsyncStorage.setItem('admin_biometric_token', tok);
+        await AsyncStorage.setItem('admin_biometric_enabled', 'true');
+        setBioEnabled(true);
+        setSnack('Biometric Login enabled!');
+      } catch {
+        setSnack('Biometric verification failed');
+      }
+    } else {
+      setBioEnabled(false);
+      await AsyncStorage.setItem('admin_biometric_enabled', 'false');
+      await AsyncStorage.removeItem('admin_biometric_token');
+      setSnack('Biometric Login disabled');
+    }
+  };
+
+  return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20, backgroundColor: COLORS.background }}>
         <Text style={{ color: COLORS.error, marginBottom: 12, textAlign: 'center' }}>
           {error || 'Profile not loaded'}
@@ -129,6 +177,39 @@ export default function AdminProfileScreen({ navigation }) {
       </View>
     );
   }
+
+  const handleToggleBiometric = async (val) => {
+    if (val) {
+      try {
+        const hasHardware = await LocalAuthentication.hasHardwareAsync();
+        const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+        if (!hasHardware || !isEnrolled) {
+          setSnack('Fingerprint / Face Lock not set up on this device');
+          return;
+        }
+        const authRes = await LocalAuthentication.authenticateAsync({
+          promptMessage: 'Verify Fingerprint / Face Lock to Enable',
+          fallbackLabel: 'Use Device PIN',
+        });
+        if (!authRes.success) {
+          setSnack('Biometric verification cancelled');
+          return;
+        }
+        const tok = await getToken();
+        if (tok) await AsyncStorage.setItem('admin_biometric_token', tok);
+        await AsyncStorage.setItem('admin_biometric_enabled', 'true');
+        setBioEnabled(true);
+        setSnack('Biometric Login enabled!');
+      } catch {
+        setSnack('Biometric verification failed');
+      }
+    } else {
+      setBioEnabled(false);
+      await AsyncStorage.setItem('admin_biometric_enabled', 'false');
+      await AsyncStorage.removeItem('admin_biometric_token');
+      setSnack('Biometric Login disabled');
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -201,7 +282,52 @@ export default function AdminProfileScreen({ navigation }) {
           </Surface>
         )}
 
-        <Button
+        <Surface style={styles.infoCard} elevation={1}>
+          <List.Item
+            title="Biometric Login"
+            description="Enable Fingerprint / Face Lock"
+            left={(props) => <List.Icon {...props} icon="fingerprint" />}
+            right={() => <Switch value={bioEnabled} onValueChange={handleToggleBiometric} color={COLORS.primary} />}
+          />
+          <Divider />
+          <View style={{ padding: 14 }}>
+            <Text variant="titleSmall" style={{ fontWeight: '700', marginBottom: 8 }}>
+              {hasMpin ? 'Change 4-Digit MPIN' : 'Set 4-Digit MPIN'}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+              <TextInput
+                label="4-Digit MPIN"
+                value={mpinInput}
+                onChangeText={setMpinInput}
+                keyboardType="number-pad"
+                maxLength={4}
+                secureTextEntry
+                mode="outlined"
+                dense
+                style={{ flex: 1, backgroundColor: COLORS.surface }}
+              />
+              <Button
+                mode="contained"
+                onPress={async () => {
+                  if (mpinInput.length !== 4) {
+                    setSnack('Enter 4-digit MPIN');
+                    return;
+                  }
+                  const tok = await getToken();
+                  if (tok) await AsyncStorage.setItem('admin_biometric_token', tok);
+                  await AsyncStorage.setItem('admin_mpin', mpinInput);
+                  setHasMpin(true);
+                  setMpinInput('');
+                  setSnack('MPIN saved successfully!');
+                }}
+              >
+                Save
+              </Button>
+            </View>
+          </View>
+        </Surface>
+
+        {/* <Button
           mode="outlined"
           icon="logout"
           textColor={COLORS.error}
@@ -210,7 +336,7 @@ export default function AdminProfileScreen({ navigation }) {
           onPress={handleLogout}
         >
           Logout
-        </Button>
+        </Button> */}
       </ScrollView>
 
       <Snackbar visible={!!snack} onDismiss={() => setSnack('')} duration={2000}>

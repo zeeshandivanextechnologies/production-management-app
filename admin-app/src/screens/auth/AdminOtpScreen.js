@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, HelperText, Surface, Text, TextInput } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS } from '../../constants/appTheme';
 import { adminApi } from '../../services/api';
 
@@ -27,7 +28,9 @@ export default function AdminOtpScreen({ navigation, route }) {
     setLoading(true);
     try {
       await adminApi.verifyOtp(email, otp.trim());
-      navigation.replace('FactorySelect');
+      await AsyncStorage.setItem('admin_otp_logged_in', 'true');
+      const savedMpin = await AsyncStorage.getItem('admin_mpin');
+      navigation.replace(savedMpin ? 'FactorySelect' : 'SetMpin');
     } catch (err) {
       setError(err.message);
     } finally {

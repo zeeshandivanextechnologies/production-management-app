@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Button, Dialog, Divider, List, Portal, Surface, Text } from 'react-native-paper';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { COLORS } from '../../constants/appTheme';
 import { clearToken } from '../../services/api';
 
@@ -32,6 +33,7 @@ export default function MoreMenuScreen({ navigation }) {
   const handleLogout = async () => {
     setLogoutModalVisible(false);
     await clearToken().catch(() => {});
+    await AsyncStorage.removeItem('admin_otp_logged_in').catch(() => {});
     navigation.getParent()?.reset({
       index: 0,
       routes: [{ name: 'AdminLogin' }],
