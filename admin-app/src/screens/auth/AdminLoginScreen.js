@@ -54,7 +54,7 @@ export default function AdminLoginScreen({ navigation }) {
     await AsyncStorage.removeItem('admin_otp_logged_in');
     setHasLoggedInOnce(false);
     setMpin('');
-    setError('MPIN reset. Please Login with OTP to set a new MPIN.');
+    setError('MPIN reset. Please Login to set a new MPIN.');
   };
   const [loading, setLoading] = useState(false);
 
@@ -72,7 +72,9 @@ export default function AdminLoginScreen({ navigation }) {
       if (bioOn === 'true') {
         await AsyncStorage.setItem('admin_biometric_token', data.token);
       }
-      navigation.navigate('AdminOtp', { email: data.user?.email || 'admin@example.com' });
+      await AsyncStorage.setItem('admin_otp_logged_in', 'true');
+      const savedMpin = await AsyncStorage.getItem('admin_mpin');
+      navigation.replace(savedMpin ? 'FactorySelect' : 'SetMpin');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -172,7 +174,7 @@ export default function AdminLoginScreen({ navigation }) {
                 style={styles.btn}
                 onPress={handleLogin}
               >
-                Login with OTP
+                Login
               </Button>
 
               <Button

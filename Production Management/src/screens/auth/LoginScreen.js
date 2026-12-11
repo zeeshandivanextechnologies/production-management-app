@@ -39,10 +39,9 @@ export default function LoginScreen({ navigation }) {
         return;
       }
       await saveToken(data.token);
-      navigation.navigate('OtpVerification', {
-        identifier: identifier.trim(),
-        email: data.user?.email || '',
-        flow: 'login',
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'MainTabs' }],
       });
     } catch (err) {
       setError(err.message);
